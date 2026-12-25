@@ -33,7 +33,7 @@ no network and no processes. `help(robot.goto)` prints a function's description.
 
 Units are metres and degrees. One world frame for everything:
 - x runs across the table to the robot's right, y away from the robot, z up.
-- The origin is X1 base_link. The nominal table height is z = 0.760 m. Heights are absolute.
+- The origin is X1 base_link. The nominal table height is z = 0.750 m. Heights are absolute.
   For real contact geometry measure nearby bare table pixels using head depth.
   The adapter converts between these world axes and KSystem. The torso stays fixed.
 - The head RGB-D camera is mounted on the head. Each arm carries an RGB wrist camera above

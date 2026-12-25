@@ -64,7 +64,7 @@ except ImportError:  # Standalone remote execution fallback on H20
         return ij, valid
 
 
-DEFAULT_TABLE_Z_M = 0.760
+DEFAULT_TABLE_Z_M = 0.750
 VARIANTS = Path(__file__).resolve().parent / "prompt-draft" / "prompts" / "robodojo"
 
 

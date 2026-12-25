@@ -44,7 +44,7 @@ def test_load_v2_and_v3_profiles_by_id() -> None:
     assert p311.ssh.host == "root@192.168.80.99"
     assert p311.direct_host == "192.168.80.99"
     assert p311.controller.token_path == "/fcali/manipulation/auth/token"
-    assert p311.table.table_z_m == 0.76
+    assert p311.table.table_z_m == 0.75
     assert p311.motion.linear_velocity_mps == 0.25
     assert p311.motion.angular_velocity_rad_s == 0.785
     assert p311.arms["left"].ee_to_grasp is not None

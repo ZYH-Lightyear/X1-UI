@@ -48,7 +48,7 @@
     "depth_calibration_path": "../calibrations/robot_311_depth.json"
   },
   "table": {
-    "table_z_m": 0.76,
+    "table_z_m": 0.75,
     "origin_in_base_xyz": [
       0.0,
       0.0,
