@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
-from methods.nativerua.x1_backend import X1Backend, arm_states
+from typing import Any
 
 __all__ = [
     "X1Backend",
     "arm_states",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    if name in __all__:
+        from methods.nativerua import x1_backend
+
+        return getattr(x1_backend, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

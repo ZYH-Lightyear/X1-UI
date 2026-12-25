@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
-from methods.riemann.run_task import load_snapshot, preview
+from typing import Any
 
 __all__ = [
     "load_snapshot",
     "preview",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    if name in __all__:
+        from methods.riemann import run_task
+
+        return getattr(run_task, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
