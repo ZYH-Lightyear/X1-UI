@@ -1,0 +1,774 @@
+{
+  "model_name": "HB200s_v3_26w42_3d",
+  "expected_model_digest": "49bec1ee079e86ef55d2a95f97cd960da559f3ed4a1a6e0d68836b049beaef67",
+  "root_frame": "base_link",
+  "arm_base_frame": "arm_base_link",
+  "joint_layout": {
+    "total_motors": 21,
+    "left_arm_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "left_gripper_index": 7,
+    "right_arm_indices": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "right_gripper_index": 15,
+    "head_yaw_index": 16,
+    "head_pitch_index": 17,
+    "torso_indices": [
+      18,
+      19,
+      20
+    ]
+  },
+  "joints": [
+    {
+      "name": "b_joint5",
+      "parent": "base_link",
+      "child": "b_link5",
+      "xyz": [
+        -0.1885,
+        0.0,
+        0.27
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 20
+    },
+    {
+      "name": "b_joint4",
+      "parent": "b_link5",
+      "child": "b_link4",
+      "xyz": [
+        0.0,
+        -0.353,
+        0.0
+      ],
+      "rpy": [
+        3.1416,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 19
+    },
+    {
+      "name": "b_joint3",
+      "parent": "b_link4",
+      "child": "b_link3",
+      "xyz": [
+        0.108,
+        0.353,
+        0.0
+      ],
+      "rpy": [
+        3.1416,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 18
+    },
+    {
+      "name": "arm_base_joint",
+      "parent": "b_link3",
+      "child": "arm_base_link",
+      "xyz": [
+        0.005,
+        -0.2555,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": null,
+      "motor_index": null
+    },
+    {
+      "name": "b_joint2",
+      "parent": "arm_base_link",
+      "child": "b_link2",
+      "xyz": [
+        -0.005,
+        0.0,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        0.0,
+        3.1416
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 17
+    },
+    {
+      "name": "b_joint1",
+      "parent": "b_link2",
+      "child": "b_link1",
+      "xyz": [
+        0.0,
+        0.112,
+        0.0
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        3.1416
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 16
+    },
+    {
+      "name": "r_joint1",
+      "parent": "arm_base_link",
+      "child": "r_link1",
+      "xyz": [
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "rpy": [
+        -1.5708,
+        -1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 8
+    },
+    {
+      "name": "r_joint2",
+      "parent": "r_link1",
+      "child": "r_link2",
+      "xyz": [
+        0.0,
+        0.0,
+        -0.0875
+      ],
+      "rpy": [
+        1.5708,
+        -1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 9
+    },
+    {
+      "name": "r_joint3",
+      "parent": "r_link2",
+      "child": "r_link3",
+      "xyz": [
+        0.0,
+        0.117,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        -1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 10
+    },
+    {
+      "name": "r_joint4",
+      "parent": "r_link3",
+      "child": "r_link4",
+      "xyz": [
+        -0.041,
+        0.0,
+        -0.161
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        3.1416
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 11
+    },
+    {
+      "name": "r_joint5",
+      "parent": "r_link4",
+      "child": "r_link5",
+      "xyz": [
+        -0.041,
+        0.0675,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 12
+    },
+    {
+      "name": "r_joint6",
+      "parent": "r_link5",
+      "child": "r_link6",
+      "xyz": [
+        0.0,
+        0.0,
+        -0.1265
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 13
+    },
+    {
+      "name": "r_joint7",
+      "parent": "r_link6",
+      "child": "r_claw_mount_link",
+      "xyz": [
+        0.07,
+        0.0,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 14
+    },
+    {
+      "name": "l_joint1",
+      "parent": "arm_base_link",
+      "child": "l_link1",
+      "xyz": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 0
+    },
+    {
+      "name": "l_joint2",
+      "parent": "l_link1",
+      "child": "l_link2",
+      "xyz": [
+        0.0,
+        0.0,
+        -0.0875
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 1
+    },
+    {
+      "name": "l_joint3",
+      "parent": "l_link2",
+      "child": "l_link3",
+      "xyz": [
+        0.0,
+        0.117,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        -1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 2
+    },
+    {
+      "name": "l_joint4",
+      "parent": "l_link3",
+      "child": "l_link4",
+      "xyz": [
+        -0.041,
+        0.0,
+        -0.161
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        3.1416
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 3
+    },
+    {
+      "name": "l_joint5",
+      "parent": "l_link4",
+      "child": "l_link5",
+      "xyz": [
+        -0.041,
+        0.0675,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 4
+    },
+    {
+      "name": "l_joint6",
+      "parent": "l_link5",
+      "child": "l_link6",
+      "xyz": [
+        0.0,
+        0.0,
+        -0.1265
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 5
+    },
+    {
+      "name": "l_joint7",
+      "parent": "l_link6",
+      "child": "l_claw_mount_link",
+      "xyz": [
+        0.07,
+        0.0,
+        0.0
+      ],
+      "rpy": [
+        1.5708,
+        1.5708,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": 6
+    },
+    {
+      "name": "r_ee_fixed_joint",
+      "parent": "r_claw_base_link",
+      "child": "r_ee_frame",
+      "xyz": [
+        0.174,
+        -0.0125,
+        0.0
+      ],
+      "rpy": [
+        -1.5707963267948966,
+        2.220446049250313e-16,
+        -1.5707963267948966
+      ],
+      "axis": null,
+      "motor_index": null
+    },
+    {
+      "name": "l_ee_fixed_joint",
+      "parent": "l_claw_base_link",
+      "child": "l_ee_frame",
+      "xyz": [
+        0.174,
+        -0.0125,
+        0.0
+      ],
+      "rpy": [
+        -1.5707963267948966,
+        2.220446049250313e-16,
+        -1.5707963267948966
+      ],
+      "axis": null,
+      "motor_index": null
+    },
+    {
+      "name": "l_claw_mount_joint",
+      "parent": "l_claw_mount_link",
+      "child": "l_claw_base_link",
+      "xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rpy": [
+        3.141592653589793,
+        0.0,
+        1.5707963267948966
+      ],
+      "axis": null,
+      "motor_index": null
+    },
+    {
+      "name": "l_claw_r_joint1",
+      "parent": "l_claw_base_link",
+      "child": "l_claw_r_link2",
+      "xyz": [
+        0.08,
+        -0.0125,
+        0.014
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "l_claw_l_joint",
+      "parent": "l_claw_base_link",
+      "child": "l_claw_l_link1",
+      "xyz": [
+        0.075,
+        -0.0125,
+        -0.022
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "l_claw_l_joint1",
+      "parent": "l_claw_base_link",
+      "child": "l_claw_l_link2",
+      "xyz": [
+        0.08,
+        -0.0125,
+        -0.014
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "l_claw_l_joint2",
+      "parent": "l_claw_l_link2",
+      "child": "l_claw_l_link21",
+      "xyz": [
+        0.054411,
+        -0.0080293,
+        0.0
+      ],
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "l_claw_r_joint",
+      "parent": "l_claw_base_link",
+      "child": "l_claw_r_link1",
+      "xyz": [
+        0.075,
+        -0.0125,
+        0.022
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "l_claw_r_joint2",
+      "parent": "l_claw_r_link2",
+      "child": "l_claw_r_link21",
+      "xyz": [
+        0.054411,
+        0.0080293,
+        0.0
+      ],
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "r_claw_mount_joint",
+      "parent": "r_claw_mount_link",
+      "child": "r_claw_base_link",
+      "xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rpy": [
+        3.141592653589793,
+        0.0,
+        1.5707963267948966
+      ],
+      "axis": null,
+      "motor_index": null
+    },
+    {
+      "name": "r_claw_r_joint1",
+      "parent": "r_claw_base_link",
+      "child": "r_claw_r_link2",
+      "xyz": [
+        0.08,
+        -0.0125,
+        0.014
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "r_claw_l_joint",
+      "parent": "r_claw_base_link",
+      "child": "r_claw_l_link1",
+      "xyz": [
+        0.075,
+        -0.0125,
+        -0.022
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "r_claw_l_joint1",
+      "parent": "r_claw_base_link",
+      "child": "r_claw_l_link2",
+      "xyz": [
+        0.08,
+        -0.0125,
+        -0.014
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "r_claw_l_joint2",
+      "parent": "r_claw_l_link2",
+      "child": "r_claw_l_link21",
+      "xyz": [
+        0.054411,
+        -0.0080293,
+        0.0
+      ],
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "r_claw_r_joint",
+      "parent": "r_claw_base_link",
+      "child": "r_claw_r_link1",
+      "xyz": [
+        0.075,
+        -0.0125,
+        0.022
+      ],
+      "rpy": [
+        -1.5708,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    },
+    {
+      "name": "r_claw_r_joint2",
+      "parent": "r_claw_r_link2",
+      "child": "r_claw_r_link21",
+      "xyz": [
+        0.054411,
+        0.0080293,
+        0.0
+      ],
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "motor_index": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "machine_id": "robot-311-hq",
+  "camera": "head",
+  "optical_eye": "left",
+  "depth_unit": "mm",
+  "size_wh": [
+    640,
+    352
+  ],
+  "intrinsics": {
+    "fx": 216.2409210205078,
+    "fy": 211.43556213378906,
+    "cx": 324.5665283203125,
+    "cy": 175.88150024414062
+  }
+}

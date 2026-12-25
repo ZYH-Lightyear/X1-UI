@@ -1,0 +1,228 @@
+{
+  "profile_id": "x1_311_v3",
+  "machine_id": "robot-311-hq",
+  "model_name": "HB200s_v3_26w42_3d",
+  "expected_model_digest": "49bec1ee079e86ef55d2a95f97cd960da559f3ed4a1a6e0d68836b049beaef67",
+  "model_urdf_sha256": null,
+  "motor_count": 21,
+  "ssh": {
+    "host": "root@192.168.80.99",
+    "socket": "/private/tmp/x1-311.sock",
+    "handcam_jump_host": "handcam",
+    "connect_timeout_s": 8,
+    "server_alive_interval_s": 10,
+    "server_alive_count_max": 2
+  },
+  "controller": {
+    "loopback_host": "127.0.0.1",
+    "manipulation_port": 8990,
+    "manipulation_ws_path": "/manipulation/v1",
+    "token_path": "/fcali/manipulation/auth/token",
+    "app_port": null,
+    "app_ws_path": "/",
+    "app_runtime_config_path": null,
+    "camera_python_path": "/usr/app/python"
+  },
+  "cameras": {
+    "pairs": {
+      "head": {
+        "ego": 0
+      },
+      "hands": {
+        "left": 1,
+        "right": 0
+      }
+    },
+    "transport_width": 640,
+    "transport_fps": 5.5,
+    "sync_max_delta_ns": 2000000,
+    "warmup_frames": 15,
+    "capture_max_age_s": 0.5,
+    "state_max_age_s": 1.0,
+    "camera_max_age_s": 1.0,
+    "max_observation_skew_s": 0.5
+  },
+  "calibrations": {
+    "kinematic_chain_path": "../models/hb200s_v3_chain.json",
+    "camera_calibration_path": "../calibrations/robot_311_camera.json",
+    "depth_calibration_path": "../calibrations/robot_311_depth.json"
+  },
+  "table": {
+    "table_z_m": 0.76,
+    "origin_in_base_xyz": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "base_r_table": [
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "arms": {
+    "left": {
+      "arm_id": 0,
+      "flange_frame": "l_claw_mount_link",
+      "ee_frame": "l_ee_frame",
+      "base_in_native_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "flange_to_ee_xyzw": [
+        -0.0125,
+        0.174,
+        0.0,
+        0.0,
+        0.7071067811865476,
+        0.7071067811865476,
+        0.0
+      ],
+      "ee_to_grasp": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "right": {
+      "arm_id": 1,
+      "flange_frame": "r_claw_mount_link",
+      "ee_frame": "r_ee_frame",
+      "base_in_native_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "flange_to_ee_xyzw": [
+        -0.0125,
+        0.174,
+        0.0,
+        0.0,
+        0.7071067811865476,
+        0.7071067811865476,
+        0.0
+      ],
+      "ee_to_grasp": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    }
+  },
+  "grippers": {
+    "left": {
+      "arm_id": 0,
+      "native_values": [
+        0.0,
+        100.0
+      ],
+      "openings": [
+        0.0,
+        1.0
+      ],
+      "unit": "native_opening_percent",
+      "default_timeout_s": 3.0,
+      "max_current": null
+    },
+    "right": {
+      "arm_id": 1,
+      "native_values": [
+        0.0,
+        100.0
+      ],
+      "openings": [
+        0.0,
+        1.0
+      ],
+      "unit": "native_opening_percent",
+      "default_timeout_s": 3.0,
+      "max_current": null
+    },
+    "command_policy": {
+      "mode": "continuous",
+      "open_threshold": 0.9
+    }
+  },
+  "motion": {
+    "control_hz": 30.0,
+    "max_rows": 120,
+    "linear_velocity_mps": 0.25,
+    "angular_velocity_rad_s": 0.785,
+    "max_row_translation_m": 0.02,
+    "max_row_rotation_rad": 0.15,
+    "max_block_translation_m": 0.08,
+    "max_block_rotation_rad": 0.35,
+    "max_step_translation_m": 0.1,
+    "max_step_rotation_rad": 0.2617993877991494,
+    "workspace_base_m": null
+  },
+  "commissioning": {
+    "geometry_verified": true,
+    "gripper_mapping_verified": true,
+    "camera_mapping_verified": true
+  },
+  "lifecycle": {
+    "start": null,
+    "home": null,
+    "stop": null
+  }
+}
