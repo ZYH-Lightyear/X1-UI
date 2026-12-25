@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X1 · MuJoCo 仿真台</title><link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/three.module.min.js"}}</script></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 34" width="31" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M16 2 30 10 16 18 2 10Z" fill="#73e6ca33"/><path d="M2 10v14l14 8 14-8V10M16 18v14M9 6l14 8v8"/></svg>X1<span>MuJoCo</span></div><span class="tag">仿真</span><div class="spacer"></div><label for="runs">实验记录</label><select id="runs"></select><label class="follow"><input type="checkbox" id="follow" checked> 跟随新任务</label></header>
+<main>
+<section id="stage">
+<div class="top"><div><div class="eyebrow"><b id="state">回放</b> <span id="source">KSystem · 20 FPS</span></div><h1 id="title">载入仿真场景…</h1></div>
+<div class="views"><button data-view="full" class="on">全景</button><button data-view="top">俯视</button><button data-view="near">近景</button></div></div>
+<div id="viewport"></div>
+<div id="hint">拖动旋转　滚轮缩放　右键平移</div><div id="status"></div>
+</section>
+<aside><div class="row"><h2>相机快照</h2><small id="stamp"></small></div>
+<div class="modes"><button id="raw" class="active">原图</button><button id="packed">RUA 画幅</button><button id="input">模型实收</button></div>
+<div id="camNote"></div>
+<div id="cams"></div>
+<div id="requests" hidden><select id="turn" aria-label="推理轮次"></select><div id="gallery"></div></div>
+<div class="row"><h2>末端状态</h2><small>RUA 坐标 · mm</small></div>
+<table><thead><tr><th>机械臂</th><th>X</th><th>Y</th><th>Z</th><th>开度</th></tr></thead><tbody id="tcp"></tbody></table></aside>
+<section id="player"><div class="controls">
+<button id="play" title="播放 / 暂停（空格）" aria-label="播放"></button>
+<button id="prev" title="上一动作" aria-label="上一动作"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button>
+<button id="next" title="下一动作" aria-label="下一动作"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg></button>
+<div id="clock"></div><div class="spacer"></div><div id="action"></div>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+<div class="timeline"><div id="markers"></div><input type="range" aria-label="回放进度" id="seek" min="0" step="1" value="0"></div></section>
+</main><dialog id="zoom"><form method="dialog"><button>关闭 ✕</button></form><img alt="相机大图"></dialog>
+<script type="module" src="/app.js"></script></body></html>

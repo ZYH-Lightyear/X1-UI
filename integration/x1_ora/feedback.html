@@ -1,0 +1,59 @@
+<style>
+#x1-feedback {position:relative; z-index:2; max-width:100%; pointer-events:auto; font:500 13px/1.5 var(--sans,system-ui); font-variant-numeric:tabular-nums; color:#195c4d}
+#x1-feedback summary {cursor:pointer; padding:4px 12px; background:#fffaf0; border:1px solid #dcd3bb; border-radius:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#x1-feedback summary::before {content:'▸  X1 回执　'}
+#x1-feedback[open] summary::before {content:'▾  X1 回执　'}
+#x1-feedback summary::marker {content:''}
+#x1-feedback ol {position:absolute; top:100%; left:50%; transform:translateX(-50%); background:#fffdf7; border-radius:10px; box-shadow:0 4px 16px #0002; list-style:none; margin:4px 0; padding:6px 12px; width:min(710px,88vw); max-height:32vh; overflow:auto; overscroll-behavior:contain}
+#x1-feedback li {padding:5px 0; border-bottom:1px solid #eee8db; overflow-wrap:anywhere}
+#x1-feedback .warn {color:#974108; font-weight:600}
+</style>
+<details id="x1-feedback">
+<summary>正在读取执行记录…</summary>
+<ol></ol>
+</details>
+<script>
+(() => {
+ const panel=document.querySelector('#x1-feedback'), summary=panel.querySelector('summary'), list=panel.querySelector('ol');
+ let last=null, rendered='';
+ function line(e) {
+   const time=new Date(e.time*1000).toLocaleTimeString('zh-CN',{hour12:false});
+   return [time,e.action && '#'+e.action,e.message,e.code!=='none' && e.code].filter(Boolean).join(' · ');
+ }
+ async function refresh() {
+   try {
+     const res=await fetch('/api/x1-feedback',{cache:'no-store'});
+     if(!res.ok) throw Error();
+     const {events,unavailable}=await res.json();
+     if(unavailable) throw Error();
+     const key=JSON.stringify(events);
+     if(key===rendered) return;
+     const rows=events.map(e=>{
+       const li=document.createElement('li');
+       li.textContent=line(e);
+       li.classList.toggle('warn',e.code!=='none');
+       return li;
+     });
+     const top=events[0];
+     const warning=events.slice(0,10).find(e=>e.code!=='none');
+     const text=top ? line(top) : '等待首次回执';
+     summary.textContent=text+(top && top.code==='none' && warning ? '　最近提醒 '+(warning.action?'#'+warning.action+' ':'')+warning.code : '');
+     summary.title=summary.textContent;
+     summary.classList.toggle('warn',!!top && top.code!=='none');
+     list.replaceChildren(...rows);
+     for(const e of [...events].reverse()) {
+       if(e.code!=='none' && (last===null ? e===top : e.time>last)) console.warn('[X1]',line(e));
+     }
+     last=top?.time ?? 0;
+     rendered=key;
+   } catch {
+     summary.textContent='执行记录暂不可用 · 正在重连';
+     summary.classList.add('warn');
+     rendered='';
+   } finally {
+     setTimeout(refresh,600);
+   }
+ }
+ refresh();
+})();
+</script>

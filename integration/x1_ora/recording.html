@@ -1,0 +1,62 @@
+<style>
+#x1-toolbar {display:flex; gap:10px; align-items:center; max-width:100%}
+#x1-rec {pointer-events:auto; display:flex; gap:8px; align-items:center; flex:none; font:500 13px var(--sans); position:relative}
+#x1-rec button {font:inherit; cursor:pointer; color:#853c2b; border:1px solid #d6ad9e; background:#fffaf3; padding:5px 12px; border-radius:9px; white-space:nowrap; line-height:19px}
+#x1-rec button:disabled {opacity:.6; cursor:wait}
+#x1-rec button[data-live=true] {color:white; background:#a53533; border-color:#a53533}
+#x1-rec output {color:#74341b; font-variant-numeric:tabular-nums}
+#x1-rec button.copy {color:#195c4d; border-color:#b6cbbe}
+#x1-toolbar #x1-feedback {min-width:0}
+@media(max-width:780px){#x1-toolbar {flex-direction:column} #x1-monitor canvas {max-height:calc(100% - 135px)}}
+</style>
+<section id="x1-rec">
+<button type="button" id="x1-record-toggle" disabled title="仅录制，不会启动真机任务。三路相机、模型输出与实测 TCP 保存到本机。">● 录制 · 5 FPS</button>
+<output></output>
+<button type="button" class="copy" hidden>复制目录</button>
+</section>
+<script>
+(() => {
+ const root=document.querySelector('#x1-rec'), toggle=root.querySelector('#x1-record-toggle');
+ const message=root.querySelector('output'), copy=root.querySelector('.copy');
+ let socket, live=false, path='', busy=false;
+ function update(s) {
+   live=s.state==='recording';
+   const saving=s.state==='saving', saved=s.state==='saved';
+   toggle.disabled=busy=saving;
+   toggle.dataset.live=live;
+   const fmt=n=>String(n).padStart(2,'0');
+   const clock=fmt(Math.floor(s.seconds/60))+':'+fmt(s.seconds%60);
+   toggle.textContent=live?'■ 停止录制  '+clock:saving?'保存中…':'● 录制 · 5 FPS';
+   path=s.folder||'';
+   copy.hidden=!saved;
+   message.title=copy.title=path;
+   message.textContent=live?(!s.owner?'其他标签页录制中':s.gap?s.gap+' 暂缺':'5 FPS'):
+     saved?'已保存 '+clock+(s.missing?' · '+s.missing+' 帧缺数据':''):
+     s.error?'录制失败 · '+s.error:'';
+ }
+ function connect(){
+   socket=new WebSocket('ws://'+location.host+'/x1-record?tab='+encodeURIComponent(window.TAB));
+   socket.onopen=()=>socket.send('{"op":"status"}');
+   socket.onmessage=e=>update(JSON.parse(e.data));
+   socket.onclose=()=>{
+     toggle.disabled=true;
+     message.textContent='录制状态重连中';
+     setTimeout(connect,1500);
+   };
+ }
+ toggle.onclick=()=>{
+   if(busy || socket.readyState!==1)return;
+   toggle.disabled=busy=true;
+   socket.send(JSON.stringify({op:live?'stop':'start', prompt:window.__agentui?.S()?.prompt||''}));
+ };
+ copy.onclick=async()=>{
+   try {
+     await navigator.clipboard.writeText(path);
+     copy.textContent='已复制';
+     setTimeout(()=>copy.textContent='复制目录',1800);
+   } catch { window.prompt('录制目录',path); }
+ };
+ connect();
+ setInterval(()=>{if(socket.readyState===1)socket.send('{"op":"status"}')},700);
+})();
+</script>

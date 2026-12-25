@@ -1,0 +1,8 @@
+{
+  "calibration": "provisional identity transforms for offline previews only",
+  "world_from_base": [0,0,0,0,0,0,1],
+  "ee_from_grasp": {
+    "left": [0,0,0,0,0,0,1],
+    "right": [0,0,0,0,0,0,1]
+  }
+}

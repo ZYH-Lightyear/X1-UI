@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X1 Control</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <select id="modelLabel" aria-label="Model label" title="Display only">
+    <option>Skydive</option>
+    <option>GPT6.3 Astra</option>
+  </select>
+  <h1 class="brand">X1 Control</h1><span class="dof">6 DOF</span>
+  <div class="spacer"></div>
+  <span id="mode" title="Recorded views. Steps only preview the target."><i></i><span>Preview</span></span>
+  <button id="record" aria-pressed="false" title="Record UI video"><i></i><span>Record</span></button>
+  <button id="connect"><i data-icon="plug"></i><span>Connect X1</span></button>
+  <button id="stop" disabled><i data-icon="stop"></i>Stop</button>
+</header>
+<main>
+ <section class="leftcol" aria-label="X1 workspace">
+  <div id="feeds"></div>
+  <div class="telemetry">
+    <div class="telehead"><h2><i data-icon="activity"></i>End effector</h2>
+    <div class="spacer"></div><span id="source">Recorded · Dec 14</span></div>
+    <table id="readouts" aria-label="End effector poses in base frame">
+     <thead><tr>
+      <th scope="col">Arm</th>
+      <th scope="col" class="x">X <small>mm</small></th>
+      <th scope="col" class="y">Y <small>mm</small></th>
+      <th scope="col" class="z">Z <small>mm</small></th>
+      <th scope="col" class="x">Roll <small>°</small></th>
+      <th scope="col" class="y">Pitch <small>°</small></th>
+      <th scope="col" class="z">Yaw <small>°</small></th>
+      <th scope="col">Jaw <small>%</small></th>
+     </tr></thead>
+     <tbody></tbody>
+    </table>
+  </div>
+  <div class="status"><i data-icon="prompt"></i><span id="message" role="status">Preview mode · No commands sent to X1</span><div class="spacer"></div>
+    <button id="reset" title="Reset preview"><i data-icon="reset"></i>Reset preview</button>
+  </div>
+ </section>
+ <aside aria-label="6-DOF controls">
+  <section>
+    <div class="title"><h2>Active arm</h2><span class="muted"><i data-icon="lock"></i>Torso fixed</span></div>
+    <div id="arms" class="row"><button data-arm="left" aria-pressed="true"><i data-icon="arm"></i>Left arm</button><button data-arm="right" aria-pressed="false"><i data-icon="arm"></i>Right arm</button></div>
+  </section>
+  <section>
+    <div class="title"><h2><i data-icon="move"></i>Translation</h2><output id="stepTxt" for="step">40 mm</output></div>
+    <div class="row" id="frames" aria-label="Translation and rotation frame"><button aria-pressed="true" data-frame="world" title="Base axes · X forward, Y left, Z up"><i data-icon="world"></i>World</button><button aria-pressed="false" data-frame="local" title="Selected gripper axes · KSystem EE"><i data-icon="cube"></i>Local</button></div>
+    <div class="slider"><input id="step" aria-label="Translation step in millimeters" type="range" min="1" max="100" value="40"><div><span>1 mm</span><span>100 mm</span></div></div>
+    <div class="pairs" id="move"></div>
+  </section>
+  <section>
+    <div class="title"><h2><i data-icon="grip"></i>Gripper</h2><span class="muted">Opening <b id="jaw"></b></span></div>
+    <div id="opening"><div></div></div>
+    <div id="grip" class="row"><button data-axis="grip" data-dir="1"><i data-icon="open"></i>Open grip</button><button data-axis="grip" data-dir="-1"><i data-icon="close"></i>Close grip</button></div>
+  </section>
+  <section>
+    <div class="title"><h2><i data-icon="rotate"></i>Rotation</h2><span class="muted"><i data-icon="world"></i><span id="axes">World axes</span></span></div>
+    <div id="degrees" class="row"><button data-angle="1" aria-pressed="false">1°</button><button data-angle="5" aria-pressed="true">5°</button><button data-angle="15" aria-pressed="false">15°</button></div>
+    <div class="pairs" id="rotate"></div>
+  </section>
+ </aside>
+</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

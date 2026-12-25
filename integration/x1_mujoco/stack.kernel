@@ -1,0 +1,20 @@
+"""Executed by the official Kernel against the MuJoCo session only."""
+robot.wait(1)
+robot.look('all',tile=True)
+print(robot.state().left.at)
+red = robot.to_world('head', (278,140)).xyz
+blue = robot.to_world('head', (213,141)).xyz
+print('depth',red,blue)
+def target(point,z):
+    return robot.goto('left',(point[0],point[1],z),pitch=90,yaw=180,roll=0)
+target(red,.90)
+target(red,red[2]-.017)
+robot.gripper('left','close')
+print('grasped',robot.state().left.holding)
+target(red,.91)
+target(blue,.91)
+target(blue,blue[2]+.027)
+robot.gripper('left','open')
+target(blue,.91)
+robot.wait(25)
+robot.look('head')

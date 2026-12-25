@@ -1,0 +1,46 @@
+<style>
+#home-btn, #robot-btn, #scene-btn {display:none!important}
+#x1-monitor {position:fixed; inset:calc(var(--camh) + 36px) 18px 30vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; pointer-events:none}
+#x1-monitor canvas {max-width:100%; max-height:calc(100% - 78px); width:auto; height:auto; aspect-ratio:16/9; border-radius:14px; box-shadow:0 2px 10px #0002}
+#x1-monitor div {font:500 13px var(--sans); color:var(--ink); letter-spacing:.02em}
+#x1-monitor b {color:#167658}
+#x1-monitor.offline b {color:#c15530}
+#x1-monitor.offline canvas, body:has(.offline#x1-monitor) #cams {opacity:.36}
+#cams .cam {cursor:pointer}
+#cams .cam.chosen {outline:2px solid #188467;outline-offset:2px}
+@media(max-width:1200px) {#cams {top:58px} #x1-monitor {top:calc(var(--camh) + 80px)}}
+</style>
+<section id="x1-monitor" class="offline">
+<div><b>连接中</b>　X1 · 真机 · Start 会运动 · 坐标待实测　<span></span>　点击上方相机切换大图</div>
+<section id="x1-toolbar">
+<!-- recording -->
+<!-- feedback -->
+</section>
+<canvas width="1600" height="900"></canvas>
+</section>
+<script>
+(() => {
+ const box = document.querySelector('#x1-monitor'), ctx=box.querySelector('canvas').getContext('2d');
+ const labels=['头摄','左腕','右腕'], times=[0,0,0], last=[null,null,null];
+ let focus=0, lastBitmap;
+ document.querySelector('#cams').addEventListener('click', e=>{
+   const tile=e.target.closest('.cam');
+   if(tile) focus=Array.from(document.querySelectorAll('#cams .cam')).indexOf(tile);
+ });
+ setInterval(()=>{
+   const st=window.__agentui?.S()?.station, seq=st?.metrics?.x1_seq, now=performance.now();
+   if(!seq) return;
+   const tiles=document.querySelectorAll('#cams .cam');
+   seq.forEach((n,i)=>{
+     if(last[i]!==n) {last[i]=n;times[i]=now}
+     tiles[i]?.classList.toggle('chosen',i===focus);
+   });
+   const missed=labels.filter((_,i)=>now-times[i]>2000);
+   box.classList.toggle('offline',!!missed.length);
+   box.querySelector('b').textContent=missed.length ? missed.join('、')+'画面已过期':'● 实时';
+   box.querySelector('span').textContent=labels[focus]+' · '+seq[focus];
+   const bm=st.bitmaps[focus];
+   if(bm?.width && bm!==lastBitmap){ctx.drawImage(bm,0,0,1600,900);lastBitmap=bm}
+ },120);
+})();
+</script>

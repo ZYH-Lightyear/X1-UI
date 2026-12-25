@@ -1,0 +1,8 @@
+{
+  "calibration": "Both YAM grasp frames use (-EE Y, EE X, EE Z). Axis sign inferred from wrist views. Table and TCP offsets unmeasured.",
+  "world_from_base": [0,0,0,0,0,0,1],
+  "ee_from_grasp": {
+    "left": [0,0,0,0,0,-0.7071067811865476,0.7071067811865476],
+    "right": [0,0,0,0,0,-0.7071067811865476,0.7071067811865476]
+  }
+}

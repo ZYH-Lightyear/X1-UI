@@ -1,0 +1,113 @@
+{
+  "ssh": {
+    "host": "root@192.168.88.30",
+    "socket": "/private/tmp/x1-roboapi.sock"
+  },
+  "machine_id": "robot-106-hq",
+  "model_name": "HB100s_v1_26w32_2d",
+  "expected_model_digest": "f11c7f2e0989174239458fd713b5ade366df1ae1bcd71ac82c3ab74de8f712d5",
+  "model_urdf_sha256": "b644b06326672aabee3c1e930f0657b965a117222440018785b5444b939ed392",
+  "geometry_verified": false,
+  "gripper_mapping_verified": false,
+  "camera_mapping_verified": true,
+  "camera_pairs": {
+    "head": {
+      "ego": 0
+    },
+    "hands": {
+      "left": 1,
+      "right": 0
+    }
+  },
+  "state_max_age_s": 1.0,
+  "camera_max_age_s": 1.0,
+  "max_observation_skew_s": 0.5,
+  "arms": {
+    "left": {
+      "flange_frame": "l_link7",
+      "ee_frame": "l_ee_frame",
+      "base_in_native_xyzw": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "flange_to_ee_xyzw": [
+        0.175,
+        -0.01,
+        0.0,
+        -0.5,
+        0.4999999999999999,
+        -0.5,
+        0.5000000000000001
+      ]
+    },
+    "right": {
+      "flange_frame": "r_link7",
+      "ee_frame": "r_ee_frame",
+      "base_in_native_xyzw": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "flange_to_ee_xyzw": [
+        0.175,
+        0.01,
+        0.0,
+        0.5,
+        0.4999999999999999,
+        0.5,
+        0.5000000000000001
+      ]
+    }
+  },
+  "grippers": {
+    "left": {
+      "native_values": [
+        0,
+        100
+      ],
+      "openings": [
+        0,
+        1
+      ],
+      "unit": "native_opening_percent_readback_verified_endpoints_unverified"
+    },
+    "right": {
+      "native_values": [
+        0,
+        100
+      ],
+      "openings": [
+        0,
+        1
+      ],
+      "unit": "native_opening_percent_readback_verified_endpoints_unverified"
+    }
+  },
+  "task_gripper_command": {
+    "mode": "binary_close_biased",
+    "open_threshold": 0.9
+  },
+  "control_hz": 30,
+  "max_rows": 120,
+  "max_row_translation_m": 0.02,
+  "max_row_rotation_rad": 0.15,
+  "max_block_translation_m": 0.08,
+  "max_block_rotation_rad": 0.35,
+  "linear_velocity_mps": 0.02,
+  "angular_velocity_rad_s": 0.15,
+  "workspace_base_m": null,
+  "lifecycle": {
+    "start": null,
+    "home": null,
+    "stop": null
+  }
+}

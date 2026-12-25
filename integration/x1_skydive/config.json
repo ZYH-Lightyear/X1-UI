@@ -1,0 +1,8 @@
+{
+  "ssh": {"host":"root@192.168.80.99","socket":"/private/tmp/x1-311.sock"},
+  "machine_id":"robot-311-hq",
+  "model_name":"HB200s_v3_26w42_3d",
+  "expected_model_digest":"49bec1ee079e86ef55d2a95f97cd960da559f3ed4a1a6e0d68836b049beaef67",
+  "camera_pairs":{"head":{"ego":0},"hands":{"left":1,"right":0}},
+  "state_max_age_s":1.0
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riemann RUA · X1 实验台</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,"></head>
+<body>
+<header><nav>
+<svg viewBox="0 0 36 36" width="34" height="34"><path fill="#66e3c0" d="M18 1 35 10 18 19 1 10Z"/><path fill="#36ba9d" d="m1 15 17 9 17-9v6l-17 9-17-9Z"/><path fill="#78f4d3" d="M1 25 18 34 35 25 18 30Z"/></svg>
+<strong>Riemann <span>RUA</span></strong><b class="divider"></b><span class="sub">X1 实验台</span>
+<div class="spacer"></div><span id="connection">正在读取</span>
+<button id="history"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v6l4 2"/></svg>任务历史</button>
+</nav></header>
+<main>
+<section class="intro"><div><div class="info"><span id="kind"></span><span id="stat"></span><time id="date"></time><span id="model"></span></div>
+<h1 id="task">正在读取任务…</h1></div>
+<div class="actions"><a id="prompt" hidden target="_blank" rel="noopener">System Prompt ↗</a><a id="log" download><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v6h5M9 13h6M9 17h4"/></svg>日志</a>
+<a id="save" download hidden><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>下载视频</a></div></section>
+<div id="notice" hidden></div>
+<div class="grid">
+<div class="left">
+<section class="panel media">
+<div id="screen">
+<video playsinline preload="auto" muted hidden></video><img alt="三路相机" id="live" hidden>
+<div id="stills" hidden><img alt="头摄"><img alt="左腕"><img alt="右腕"></div>
+<div id="absent" hidden>此轮没有留存画面</div><div class="labels"><span>头摄</span><span>左腕</span><span>右腕</span></div>
+</div>
+<div class="bar"><button id="play" title="播放或暂停" aria-label="播放或暂停"></button><span id="pos"></span>
+<div class="seek"><input type="range" step=".01" min="0" value="0" aria-label="录像进度"><div id="marks"></div></div>
+<span id="length"></span><button id="snap" title="查看本轮观测">观测快照</button>
+<button id="full" aria-label="放大画面"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div>
+<div id="inputs" hidden></div></section>
+<section class="panel timeline">
+<h2><svg viewBox="0 0 24 24"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg>执行时间线 <small id="count"></small><span class="spacer"></span><button id="follow">跟随最新</button></h2>
+<div class="columns"><span>轮次</span><span title="新记录为推理开始，旧记录为工具调用">时间</span><span>工具调用</span><span>推理耗时</span><span>tok/s</span><span>结果</span></div>
+<div id="rows"></div>
+</section></div>
+<aside class="panel">
+<h2><svg viewBox="0 0 24 24"><path d="m3 7 9-5 9 5-9 5Zm0 5 9 5 9-5M3 17l9 5 9-5"/></svg>单轮详情 <small id="turn"></small><span class="spacer"></span><button id="prev" title="上一轮">‹</button><button id="next" title="下一轮">›</button></h2>
+<div id="metrics" title="输出速度按生成 Token 数除以完整推理请求耗时计算，包含网络和首段等待"></div>
+<article><h3><i class="purple"></i>Reasoning <small id="source"></small></h3><div id="thought" tabindex="0"></div></article>
+<article><h3><i></i>Action <small id="tool"></small></h3><div id="action"></div></article>
+<article><h3><i class="blue"></i>执行结果 <small id="latency"></small></h3><div id="result"></div>
+<details><summary>观测状态与原始回执</summary><pre id="raw"></pre></details></article>
+</aside></div>
+<footer><span id="foot"></span><span id="quality"></span></footer>
+</main>
+<dialog><h2>任务历史<span class="spacer"></span><button id="close" aria-label="关闭">×</button></h2><div id="all"></div></dialog>
+<script src="/app.js"></script></body></html>
