@@ -1,6 +1,8 @@
 """Exact numerical equivalence tests (< 1e-12, stricter than mandated < 1e-9)
 comparing x1_core.kinematics and x1_core.protocol.receipts against the legacy
-implementations across x1_roboapi, x1_riemann, x1_skydive, and x1_pear.
+implementations across x1_roboapi, x1_riemann, x1_skydive, and x1_pear, plus
+tracked telemetry fixtures (V2 robot-106-hq & V3 robot-311-hq) and unconditional
+KSystem JSON Schema validation from configs/schemas/ksystem_protocol_schema.json.
 """
 
 from __future__ import annotations
@@ -56,7 +58,7 @@ from x1_core.kinematics.transforms import (
     table_to_base_transform,
     world_from_base_transform,
 )
-from x1_core.profile import load_profile, profile_from_dict
+from x1_core.profile import load_ksystem_schema, load_profile, profile_from_dict
 from x1_core.protocol.receipts import (
     is_cancelled_execution,
     is_planning_not_executed,
@@ -67,6 +69,7 @@ from x1_core.protocol.receipts import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 INTEGRATION_DIR = REPO_ROOT / "integration"
+FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
 
 
 def _load_legacy_module(name: str, path: Path, extra_sys_paths: tuple[Path, ...] = ()) -> Any:
@@ -89,10 +92,97 @@ def _load_legacy_module(name: str, path: Path, extra_sys_paths: tuple[Path, ...]
                 del sys.modules[k]
 
 
+def _assert_pose7_allclose_up_to_quat_sign(
+    actual_pose7: list[float] | np.ndarray,
+    expected_pose7: list[float] | np.ndarray,
+    *,
+    atol: float = 1e-13,
+) -> None:
+    actual = np.asarray(actual_pose7, dtype=float).copy()
+    expected = np.asarray(expected_pose7, dtype=float)
+    if float(np.dot(actual[3:], expected[3:])) < 0.0:
+        actual[3:] *= -1.0
+    np.testing.assert_allclose(actual, expected, atol=atol)
+
+
+def _make_ksystem_execute_validator() -> Any:
+    schema = load_ksystem_schema(env={})["methods"]["execute_manipulation"]["params"]
+    cls = jsonschema.validators.validator_for(schema)
+    cls.check_schema(schema)
+    return cls(schema)
+
+
+def test_v2_and_v3_21dof_fk_and_flange_transforms_against_tracked_telemetry() -> None:
+    """Verify 21-DOF torso + dual-arm forward kinematics and flange_to_ee_xyzw on BOTH
+    Prototype 2 (robot-106-hq) and Prototype 3 (robot-311-hq) against tracked real telemetry.
+    """
+    # 1. Prototype 2: HB100s_v1_26w32_2d (robot-106-hq)
+    p106 = load_profile("x1_106_v2", env={})
+    v2_chain = KinematicChain.from_profile(p106)
+    status_106 = json.loads((FIXTURES_DIR / "robot_106_final_status.json").read_text(encoding="utf-8"))
+    info_106 = status_106["robot_info"]
+    q_106 = info_106["motor_angles_rad"]
+
+    _assert_pose7_allclose_up_to_quat_sign(
+        matrix_to_pose(arm_base_in_base(q_106, v2_chain)),
+        info_106["arm_base_xquat_in_base"],
+        atol=1e-13,
+    )
+    for idx, side in enumerate(("left", "right")):
+        arm_cfg = p106.arms[side]
+        T_ee_106 = v2_chain.forward_transform(arm_cfg.ee_frame, q_106)
+        _assert_pose7_allclose_up_to_quat_sign(
+            matrix_to_pose(T_ee_106),
+            info_106["arms"][idx]["ee_xquat_in_base"],
+            atol=1e-13,
+        )
+        T_flange_ee_106 = v2_chain.forward_transform(
+            arm_cfg.ee_frame,
+            [0.0] * 21,
+            parent_frame=arm_cfg.flange_frame,
+        )
+        np.testing.assert_allclose(
+            T_flange_ee_106,
+            pose_to_matrix(arm_cfg.flange_to_ee_xyzw),
+            atol=1e-14,
+        )
+
+    # 2. Prototype 3: HB200s_v3_26w42_3d (robot-311-hq)
+    p311 = load_profile("x1_311_v3", env={})
+    v3_chain = KinematicChain.from_profile(p311)
+    info_311 = json.loads((FIXTURES_DIR / "robot_311_sample.json").read_text(encoding="utf-8"))[0]["info"]
+    q_311 = info_311["motor_angles_rad"]
+
+    _assert_pose7_allclose_up_to_quat_sign(
+        matrix_to_pose(arm_base_in_base(q_311, v3_chain)),
+        info_311["arm_base_xquat_in_base"],
+        atol=1e-13,
+    )
+    for idx, side in enumerate(("left", "right")):
+        arm_cfg = p311.arms[side]
+        T_ee_311 = v3_chain.forward_transform(arm_cfg.ee_frame, q_311)
+        _assert_pose7_allclose_up_to_quat_sign(
+            matrix_to_pose(T_ee_311),
+            info_311["arms"][idx]["ee_xquat_in_base"],
+            atol=1e-13,
+        )
+        T_flange_ee_311 = v3_chain.forward_transform(
+            arm_cfg.ee_frame,
+            [0.0] * 21,
+            parent_frame=arm_cfg.flange_frame,
+        )
+        np.testing.assert_allclose(
+            T_flange_ee_311,
+            pose_to_matrix(arm_cfg.flange_to_ee_xyzw),
+            atol=1e-14,
+        )
+
+
 def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
     roboapi_dir = INTEGRATION_DIR / "x1_roboapi"
     leg_geo = _load_legacy_module("legacy_roboapi_geometry", roboapi_dir / "geometry.py", (roboapi_dir,))
     leg_pf = _load_legacy_module("legacy_roboapi_pose_frames", roboapi_dir / "pose_frames.py", (roboapi_dir,))
+    validator = _make_ksystem_execute_validator()
 
     p106 = load_profile("x1_106_v2", env={})
     raw_cfg = json.loads((roboapi_dir / "config.json").read_text(encoding="utf-8"))
@@ -133,10 +223,7 @@ def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
                 assert abs(gm_new.target(open_val) - gm_old.target(open_val)) < 1e-15
                 assert abs(gm_new.switch_target(open_val, 0.9) - gm_old.switch_target(open_val, 0.9)) < 1e-15
 
-    # Parity on plan_block (base_link + safety validation + velocities) and task_plan.build_preview (arm_base_link + binary_close_biased)
-    sample_info = json.loads(
-        (INTEGRATION_DIR / "x1_skydive/preview/samples.json").read_text(encoding="utf-8")
-    )[0]["info"]
+    sample_info = json.loads((FIXTURES_DIR / "robot_106_final_status.json").read_text(encoding="utf-8"))["robot_info"]
     ws_bounds = [[-1.0, 1.0], [-1.0, 1.0], [0.0, 2.0]]
     raw_cfg_ws = copy.deepcopy(raw_cfg)
     raw_cfg_ws["workspace_base_m"] = ws_bounds
@@ -148,7 +235,6 @@ def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
         env={},
     )
 
-    # Construct a smooth 5-step dual-arm trajectory starting near measured EE poses
     body: dict[str, Any] = {}
     for arm_idx, side in enumerate(("left", "right")):
         fm = FrameMapper(p106_ws.arms[side])
@@ -162,7 +248,7 @@ def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
         body[f"{side}_arm"] = rows
         body[f"{side}_gripper"] = grips
 
-    new_block = build_dual_trajectory(
+    new_block_pkt = build_dual_trajectory(
         body,
         p106_ws,
         sample_info,
@@ -171,7 +257,9 @@ def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
         enforce_safety_bounds=True,
         include_velocities=True,
         use_command_policy=False,
-    )["DualFollowXquatTrajectoryReq"]
+    )
+    validator.validate(new_block_pkt)
+    new_block = new_block_pkt["DualFollowXquatTrajectoryReq"]
     old_block = leg_geo.plan_block(body, raw_cfg_ws, sample_info)["DualFollowXquatTrajectoryReq"]
 
     assert set(new_block.keys()) == set(old_block.keys())
@@ -180,8 +268,7 @@ def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
     for key in ("position_frame", "orientation_frame", "ik_domain", "linear_velocity_mps", "angular_velocity_rad_s"):
         assert new_block[key] == old_block[key]
 
-    # Also test arm_base_link + binary_close_biased parity against task_plan.py formula
-    new_preview = build_dual_trajectory(
+    new_preview_pkt = build_dual_trajectory(
         body,
         p106_ws,
         sample_info,
@@ -190,13 +277,13 @@ def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
         enforce_safety_bounds=False,
         include_velocities=False,
         use_command_policy=True,
-    )["DualFollowXquatTrajectoryReq"]
+    )
+    validator.validate(new_preview_pkt)
+    new_preview = new_preview_pkt["DualFollowXquatTrajectoryReq"]
     assert new_preview["position_frame"] == "arm_base_link"
     assert new_preview["ik_domain"] == "arm_only"
-    # Grips were [0.18, 0.36, 0.54, 0.72, 0.90]; binary_close_biased threshold 0.9 -> [0, 0, 0, 0, 100]
     assert new_preview["gpos_0"] == [0.0, 0.0, 0.0, 0.0, 100.0]
 
-    # Safety bound rejections: workspace, row discontinuity, block displacement
     bad_body_jump = copy.deepcopy(body)
     ee_far = [sample_info["arms"][0]["ee_xquat_in_base"][0] + 0.05, *sample_info["arms"][0]["ee_xquat_in_base"][1:]]
     bad_body_jump["left_arm"][0] = FrameMapper(p106_ws.arms["left"]).observe(ee_far)
@@ -209,19 +296,6 @@ def test_parity_with_roboapi_geometry_pose_frames_and_plan_block() -> None:
             ik_domain="auto",
             enforce_safety_bounds=True,
         )
-
-    # Verify V2 kinematic chain flange->EE fixed joint matches x1_106_v2.json flange_to_ee_xyzw
-    v2_chain = KinematicChain.from_profile(p106)
-    zero_q = [0.0] * 21
-    for side in ("left", "right"):
-        arm_cfg = p106.arms[side]
-        T_urdf = v2_chain.forward_transform(
-            arm_cfg.ee_frame,
-            zero_q,
-            parent_frame=arm_cfg.flange_frame,
-        )
-        np.testing.assert_allclose(T_urdf, pose_to_matrix(arm_cfg.flange_to_ee_xyzw), atol=1e-14)
-
 
 
 def test_parity_with_roboapi_task_receipts_and_pear_euler() -> None:
@@ -273,7 +347,6 @@ def test_parity_with_roboapi_task_receipts_and_pear_euler() -> None:
     }
     assert is_stationary(st_sample, info_sample) == leg_rec.stationary(st_sample, info_sample)
 
-    # PEAR Euler parity
     rng = np.random.default_rng(7)
     for _ in range(25):
         angles = rng.uniform(-1.2, 1.2, size=3).tolist()
@@ -282,7 +355,6 @@ def test_parity_with_roboapi_task_receipts_and_pear_euler() -> None:
         np.testing.assert_allclose(q_new, q_old, atol=1e-15)
         np.testing.assert_allclose(quat_to_rpy_xyz(q_new), leg_pear.rpy(q_old), atol=1e-15)
 
-    # PEAR pixel_to_3d parity
     depth_m = np.full((12, 16), 0.72, dtype=np.float32)
     intr = {"fx": 216.24, "fy": 211.43, "cx": 8.0, "cy": 6.0}
     pt_new = pixel_to_3d(depth_m, 10, 7, intr)
@@ -297,6 +369,7 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
     leg_cams = _load_legacy_module("cameras", riemann_dir / "cameras.py", (riemann_dir,))
     leg_codec = _load_legacy_module("x1_codec", riemann_dir / "x1_codec.py", (riemann_dir,))
     leg_depth = _load_legacy_module("depth", riemann_dir / "depth.py", (riemann_dir,))
+    validator = _make_ksystem_execute_validator()
 
     p311 = load_profile("x1_311_v3", env={})
     chain = KinematicChain.from_profile(p311)
@@ -308,26 +381,17 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
     np.testing.assert_allclose(table_to_base_transform(), leg_frames.table_to_base([0, 0, 0]), atol=1e-15)
     np.testing.assert_allclose(world_from_base_transform(), leg_cams.WORLD_FROM_BASE, atol=1e-15)
 
-    sample = json.loads(
-        (INTEGRATION_DIR / "x1_skydive/preview/samples.json").read_text(encoding="utf-8")
-    )[0]["info"]
+    sample = json.loads((FIXTURES_DIR / "robot_311_sample.json").read_text(encoding="utf-8"))[0]["info"]
     joints = sample["motor_angles_rad"]
 
-    # Forward kinematics parity: base_arm & head_pose & full 21-DOF left/right EE
     T_arm_new = arm_base_in_base(joints, chain)
     T_arm_old = leg_cams.base_arm(joints)
     np.testing.assert_allclose(T_arm_new, T_arm_old, atol=1e-15)
-    np.testing.assert_allclose(
-        matrix_to_pose(T_arm_new),
-        sample["arm_base_xquat_in_base"],
-        atol=1e-14,
-    )
 
     T_head_new = head_camera_in_base(joints, chain, cam_cal["extrinsics"]["head"])
     T_head_old = leg_cams.head_pose(joints)
     np.testing.assert_allclose(T_head_new, T_head_old, atol=1e-15)
 
-    # Camera intrinsics scaling, ray, project, and plane/stereo locate parity
     imgs = {
         "head": Image.new("RGB", (448, 252)),
         "left_wrist": Image.new("RGB", (448, 252)),
@@ -372,12 +436,10 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
             test_pt = (0.05, 0.45, 0.78)
             assert cams_new[name].project(test_pt) == pytest.approx(cams_old[name].project(test_pt), abs=1e-12)
 
-        # Plane intersection locate
         spot_plane_n = locate(cams_new["head"], (224, 160), z=0.76)
         spot_plane_o = leg_cams.locate(cams_old["head"], (224, 160), z=0.76)
         np.testing.assert_allclose(spot_plane_n.xyz, spot_plane_o.xyz, atol=1e-14)
 
-        # Two-view triangulation locate
         uv_h = cams_new["head"].project((0.02, 0.42, 0.80))
         uv_l = cams_new["left_wrist"].project((0.02, 0.42, 0.80))
         assert uv_h is not None and uv_l is not None
@@ -387,7 +449,6 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
         np.testing.assert_allclose(spot_tri_n.xyz, spot_tri_o.xyz, atol=1e-14)
         assert spot_tri_n.gap_mm == pytest.approx(spot_tri_o.gap_mm, abs=1e-12)
 
-    # Letterbox transform + RegisteredHeadDepth parity with x1_observation.py & x1_io.py
     head_cam_raw = build_observation_cameras(
         {"head": (448, 252)},
         joints=joints,
@@ -398,17 +459,14 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
         head_depth=depth_pkt,
     )["head"]
     _, affine, rect = letterbox_image(imgs["head"], (640, 480))
-    assert rect == (0, 110, 640, 360) or rect[2] == 640
+    assert rect[2] == 640
     letterboxed_cam = copy.deepcopy(head_cam_raw)
     letterboxed_cam.K = affine @ head_cam_raw.K
     letterboxed_cam.size = (640, 480)
     reg_depth = RegisteredHeadDepth(letterboxed_cam, depth_pkt["mm"], rect)
-    center_hit = reg_depth.spot((320.0, 240.0))
-    assert center_hit is not None
-    # Padding top row (y=5) must return None (outside depth rect)
+    assert reg_depth.spot((320.0, 240.0)) is not None
     assert reg_depth.spot((320.0, 5.0)) is None
 
-    # Resized head depth pixel projection parity with x1_riemann/depth.py
     sp_depth_n = project_resized_head_depth_pixel(
         depth_pkt["mm"],
         depth_pkt["intrinsics"],
@@ -422,7 +480,6 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
     sp_depth_o = leg_depth.point(depth_pkt, joints, (210, 140), (448, 252))
     np.testing.assert_allclose(sp_depth_n.xyz, sp_depth_o.xyz, atol=1e-14)
 
-    # Grasp frame & x1_codec.read_arm / move_request parity
     for arm_idx, side in enumerate(("left", "right")):
         ee_pose = sample["arms"][arm_idx]["ee_xquat_in_base"]
         qpos = sample["arms"][arm_idx]["qpos"]
@@ -453,6 +510,7 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
             q_ref=qpos,
             profile=p311,
         )
+        validator.validate(req_new)
         req_old = leg_codec.move_request(side, goal_T_old, T_arm_old, qpos)
         assert req_new["XquatMoveReq"]["linear_velocity_mps"] == req_old["XquatMoveReq"]["linear_velocity_mps"]
         assert req_new["XquatMoveReq"]["angular_velocity_rad_s"] == req_old["XquatMoveReq"]["angular_velocity_rad_s"]
@@ -468,18 +526,13 @@ def test_parity_with_riemann_cameras_frames_codec_and_depth() -> None:
         )
 
 
-def test_parity_with_skydive_steps_and_ksystem_json_schema() -> None:
+def test_parity_with_skydive_steps_and_unconditional_ksystem_json_schema() -> None:
     roboapi_dir = INTEGRATION_DIR / "x1_roboapi"
     skydive_dir = INTEGRATION_DIR / "x1_skydive"
     leg_step = _load_legacy_module("legacy_skydive_step", skydive_dir / "step.py", (skydive_dir, roboapi_dir))
 
-    sample = json.loads((skydive_dir / "preview/samples.json").read_text(encoding="utf-8"))[0]["info"]
-    schema_path = REPO_ROOT / "work/ksystem-protocol-schema.txt"
-    validator = None
-    if schema_path.is_file():
-        schema = json.loads(schema_path.read_text(encoding="utf-8"))["methods"]["execute_manipulation"]["params"]
-        cls = jsonschema.validators.validator_for(schema)
-        validator = cls(schema)
+    sample = json.loads((FIXTURES_DIR / "robot_311_sample.json").read_text(encoding="utf-8"))[0]["info"]
+    validator = _make_ksystem_execute_validator()
 
     for side in ("left", "right"):
         for j, axis in enumerate(("x", "y", "z", "roll", "pitch", "yaw", "grip")):
@@ -489,8 +542,7 @@ def test_parity_with_skydive_steps_and_ksystem_json_schema() -> None:
                     step = {"arm": side, "axis": axis, "amount": amount, "frame": frame}
                     new_req = build_cartesian_step_request(step, sample)
                     old_req = leg_step.make_request(step, sample)
-                    if validator is not None:
-                        validator.validate(new_req)
+                    validator.validate(new_req)
                     if "SetGripperReq" in old_req:
                         assert new_req == old_req
                     else:
@@ -502,7 +554,6 @@ def test_parity_with_skydive_steps_and_ksystem_json_schema() -> None:
                         for k in ("arm_id", "position_frame", "orientation_frame", "ik_domain", "q_ref", "locked_joints"):
                             assert n_xq[k] == o_xq[k]
 
-    # Validate remaining request builders against official KSystem schema when present
     extra_requests = [
         build_xquat_move("left", [0.3, 0.2, 0.1], [0.0, 0.0, 0.0, 1.0], linear_velocity_mps=0.25, angular_velocity_rad_s=0.785),
         build_dual_xquat_move([0.3, 0.2, 0.9], [0.0, 0.0, 0.0, 1.0], [0.3, -0.2, 0.9], [0.0, 0.0, 0.0, 1.0], linear_velocity_mps=0.02, angular_velocity_rad_s=0.15),
@@ -510,6 +561,5 @@ def test_parity_with_skydive_steps_and_ksystem_json_schema() -> None:
         build_go_home("left"),
         build_preset_whole_body("home", speed_scale=0.1),
     ]
-    if validator is not None:
-        for req in extra_requests:
-            validator.validate(req)
+    for req in extra_requests:
+        validator.validate(req)

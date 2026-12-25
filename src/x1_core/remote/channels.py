@@ -6,6 +6,8 @@ Generalizes ``x1_skydive/direct.py`` using ``RobotProfile``:
 - Opens isolated ``action``, ``stop``, and ``state`` WebSockets directly to the
   robot's Manipulation service, verifying ``machine_id``, ``model_name``, and
   ``expected_model_digest``.
+- Guarantees emergency ``cancel`` dispatches immediately without any preflight
+  ``get_status`` / ``get_robot_info`` queries.
 """
 
 from __future__ import annotations
@@ -19,8 +21,8 @@ import time
 from typing import Any
 
 from x1_core.profile import RobotProfile
-from x1_core.protocol.native import DispatchRejected, Native, check_idle
-from x1_core.remote.ssh import NotExecuted, build_ssh_base_argv
+from x1_core.protocol.native import DispatchRejected, Native, NotExecuted, check_idle
+from x1_core.remote.ssh import build_ssh_base_argv
 
 
 def read_credentials_over_ssh(
@@ -152,11 +154,14 @@ class ControlChannel:
                 dispatch_method = method
                 dispatch_params: Mapping[str, Any] = params or {}
 
-                if method == "step" or preflight_idle or request_builder is not None:
+                # Emergency cancel MUST dispatch immediately without preflight queries.
+                if method != "cancel" and (
+                    method == "step" or preflight_idle or request_builder is not None
+                ):
                     status = self.client.request("get_status")
                     info = self.client.request("get_robot_info")
                     try:
-                        if preflight_idle and method != "cancel":
+                        if preflight_idle:
                             check_idle(
                                 status,
                                 info,
@@ -173,7 +178,7 @@ class ControlChannel:
                     if method == "step":
                         dispatch_method = "execute_manipulation"
 
-                elif before_dispatch is not None and not before_dispatch():
+                elif method != "cancel" and before_dispatch is not None and not before_dispatch():
                     raise NotExecuted("Withdrawn before dispatch")
 
                 result = self.client.request(

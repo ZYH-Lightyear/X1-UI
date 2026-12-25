@@ -33,6 +33,7 @@ PROTECTION_FLAGS: tuple[str, ...] = (
 class TerminalCategory(str, Enum):
     COMPLETED = "completed"
     BEST_EFFORT_SETTLED = "best_effort_settled"
+    FORCE_STOP_SETTLED = "force_stop_settled"
     PROTECTIVE_STOP = "protective_stop"
     PLANNING_REJECTED = "planning_rejected"
     CANCELLED = "cancelled"
@@ -330,6 +331,21 @@ def classify_receipt(
             force_contacts=tuple(force_contacts),
             protection_resources=tuple(protection_resources),
             reason=protection_reasons[0],
+            raw_result=raw_result,
+        )
+
+    if force_contacts:
+        return ActionOutcome(
+            category=TerminalCategory.FORCE_STOP_SETTLED,
+            action_id=action_id,
+            server_boot_id=boot_id,
+            executed=True if executed is None else executed,
+            ok=False,
+            target_reached=False if target_reached is None else target_reached,
+            settled_with_residual=tuple(settled_residuals),
+            force_contacts=tuple(force_contacts),
+            protection_resources=(),
+            reason="force_threshold_reached",
             raw_result=raw_result,
         )
 

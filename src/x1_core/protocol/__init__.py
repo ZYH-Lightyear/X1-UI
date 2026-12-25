@@ -1,15 +1,12 @@
-"""KSystem Manipulation v1 binary MessagePack/WebSocket wire protocol and receipt domain."""
+"""KSystem Manipulation v1 binary MessagePack/WebSocket wire protocol and receipt domain.
+
+100% pure Python standard library — zero imports from ``x1_core.remote``,
+``x1_core.kinematics``, ``x1_core.profile``, ``numpy``, ``scipy``, or ``PIL``.
+"""
 
 from __future__ import annotations
 
-from x1_core.protocol.channels import (
-    ControlChannel,
-    DirectControlPair,
-    StateFeed,
-    StateSnapshot,
-    read_credentials_over_ssh,
-)
-from x1_core.protocol.native import DispatchRejected, Native, check_idle
+from x1_core.protocol.native import DispatchRejected, Native, NotExecuted, check_idle
 from x1_core.protocol.receipts import (
     PLANNING_ENDS,
     PROTECTION_FLAGS,
@@ -30,18 +27,15 @@ from x1_core.protocol.wire import MAX_DEPTH, MAX_MESSAGE_BYTES, WS, mp_pack, mp_
 
 __all__ = [
     "ActionOutcome",
-    "ControlChannel",
-    "DirectControlPair",
     "DispatchRejected",
     "MAX_DEPTH",
     "MAX_MESSAGE_BYTES",
     "Native",
+    "NotExecuted",
     "OperatorStop",
     "PLANNING_ENDS",
     "PROTECTION_FLAGS",
     "ProtectionStop",
-    "StateFeed",
-    "StateSnapshot",
     "TerminalCategory",
     "WS",
     "check_idle",
@@ -53,7 +47,6 @@ __all__ = [
     "is_stationary",
     "mp_pack",
     "mp_unpack",
-    "read_credentials_over_ssh",
     "validate_dual_arm_resources",
     "verify_correlated_result",
 ]

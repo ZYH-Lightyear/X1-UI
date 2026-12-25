@@ -557,6 +557,23 @@ def resolve_configs_root(env: Mapping[str, str] | None = None) -> Path:
     raise ValueError("Cannot locate configs/ directory; set X1_CONFIG_DIR or pass an explicit JSON path")
 
 
+def resolve_ksystem_schema_path(env: Mapping[str, str] | None = None) -> Path:
+    """Resolve the tracked ``configs/schemas/ksystem_protocol_schema.json`` file path."""
+    path = (resolve_configs_root(env) / "schemas" / "ksystem_protocol_schema.json").resolve()
+    if not path.is_file():
+        raise ValueError(f"Tracked KSystem protocol schema not found: {path}")
+    return path
+
+
+def load_ksystem_schema(env: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """Load the full KSystem Manipulation v1 JSON Schema from ``configs/schemas/``."""
+    path = resolve_ksystem_schema_path(env=env)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or "methods" not in data:
+        raise ValueError(f"Invalid KSystem protocol schema document: {path}")
+    return data
+
+
 def resolve_profile_path(
     profile_id_or_path: str | Path | None = None,
     *,

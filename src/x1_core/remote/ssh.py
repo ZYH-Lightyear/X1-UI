@@ -26,10 +26,7 @@ import numpy as np
 from PIL import Image
 
 from x1_core.profile import RobotProfile
-
-
-class NotExecuted(RuntimeError):
-    """Proves no native KSystem action was accepted; the control channel stays valid."""
+from x1_core.protocol.native import NotExecuted
 
 
 class SessionStore:

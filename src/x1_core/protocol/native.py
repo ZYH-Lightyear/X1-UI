@@ -25,6 +25,10 @@ class DispatchRejected(RuntimeError):
     """An explicit, correlated rejection before any native action was accepted."""
 
 
+class NotExecuted(RuntimeError):
+    """Proves no native KSystem action was accepted; the control channel stays valid."""
+
+
 class Native:
     """Correlated, non-replaying KSystem Manipulation v1 binary MessagePack client."""
 

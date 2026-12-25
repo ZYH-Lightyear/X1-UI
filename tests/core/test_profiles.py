@@ -10,9 +10,11 @@ import numpy as np
 import pytest
 
 from x1_core.profile import (
+    ENV_CONFIG_DIR,
     ENV_ROBOT,
     ENV_SSH_HOST,
     ENV_SSH_SOCKET,
+    load_ksystem_schema,
     load_profile,
     profile_from_dict,
     resolve_configs_root,
@@ -138,3 +140,23 @@ def test_fail_fast_validation_errors(tmp_path: Path) -> None:
     p106 = load_profile("x1_106_v2", env={})
     with pytest.raises(ValueError, match="Commissioning incomplete"):
         p106.validate_for_commissioned_motion()
+
+
+def test_load_tracked_ksystem_schema_and_top_level_exports(tmp_path: Path) -> None:
+    import x1_core
+
+    schema = load_ksystem_schema(env={})
+    assert "execute_manipulation" in schema["methods"]
+    assert "params" in schema["methods"]["execute_manipulation"]
+
+    # Missing schema file fails hard instead of silently skipping
+    with pytest.raises(ValueError, match="Tracked KSystem protocol schema not found"):
+        load_ksystem_schema(env={ENV_CONFIG_DIR: str(tmp_path)})
+
+    # Top-level lazy PEP 562 re-exports resolve cleanly
+    assert x1_core.load_ksystem_schema is load_ksystem_schema
+    assert x1_core.load_profile is load_profile
+    assert hasattr(x1_core, "ControlChannel")
+    assert hasattr(x1_core, "DirectControlPair")
+    assert hasattr(x1_core, "StateFeed")
+
