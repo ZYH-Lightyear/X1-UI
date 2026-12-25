@@ -39,10 +39,11 @@ dev = [
 ]
 
 [tool.setuptools]
-package-dir = {"" = "src"}
+package-dir = {"x1_core" = "src/x1_core", "apps" = "apps", "methods" = "methods"}
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src", "."]
+include = ["x1_core*", "apps*", "methods*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

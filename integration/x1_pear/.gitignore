@@ -1,6 +1,0 @@
-__pycache__/
-config.local.json
-.env
-captures/
-runs/
-.venv/

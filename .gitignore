@@ -46,6 +46,7 @@ review-*.json
 *.npy
 *.stl
 *.bin
+!apps/control_hub/static/model.bin
 *.safetensors
 *.pt
 *.pth
@@ -59,23 +60,13 @@ review-*.json
 *.7z
 *.pdf
 
-# Local workspaces, external dumps & runtime output directories
+# Local workspaces, external checkouts & runtime output directories
 /data/
 /third_party/
-/work/
-/output/
-/tmp/
-/RoboAPI_蓝杯扶正_2026-12-14/
-/自研SOC链路测试/
 /docs/reference/
-integration/*/runtime/
-integration/*/runs/
-integration/*/reports/
-integration/*/build/
-integration/*/captures/
-policy-eval/pages/
-policy-eval/media/
-policy-eval/portable/
-policy-eval/dist/
-policy-eval/onedrive/
-policy-eval/web-assets/
+apps/policy_eval/pages/
+apps/policy_eval/media/
+apps/policy_eval/portable/
+apps/policy_eval/dist/
+apps/policy_eval/onedrive/
+apps/policy_eval/web-assets/

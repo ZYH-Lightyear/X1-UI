@@ -1,0 +1,46 @@
+{
+  "local": {
+    "host": "127.0.0.1",
+    "ports": {
+      "control_hub": 8787,
+      "roboapi_client": 18766,
+      "roboapi_console": 8080,
+      "roboapi_policy": 8081,
+      "roboapi_single_console": 8082,
+      "ora_playground": 8770,
+      "riemann_console": 8788,
+      "sim_viewer": 8789,
+      "policy_eval": 18797
+    }
+  },
+  "h20": {
+    "ssh_host": "huoshanyun_h20",
+    "loopback_host": "127.0.0.1",
+    "ports": {
+      "ora_hf_preview": 18371,
+      "ora_sglang": 18372,
+      "riemann_vllm": 18380,
+      "nativerua_vllm": 18381,
+      "sim_viewer": 18789,
+      "policy_eval": 18797
+    },
+    "workspaces": {
+      "ora": "/Knowin/agent_team/mnt/data/zyh/ora-x1",
+      "riemann": "/Knowin/agent_team/mnt/data/zyh/Riemann-RUA",
+      "riemann_python": "../rua_gym/.venv/bin/python",
+      "nativerua": "/Knowin/agent_team/mnt/data/zyh/NativeRUA",
+      "sim_mujoco": "/Knowin/agent_team/mnt/data/zyh/Riemann-RUA/runs/x1",
+      "policy_eval": "/Knowin/agent_team/mnt/data/zyh/policy-eval"
+    }
+  },
+  "paths": {
+    "third_party_dir": "third_party",
+    "data_dir": "data",
+    "sources": {
+      "ksystem_host": "ksystem-host",
+      "ora": "ora",
+      "riemann": "riemann-rua",
+      "nativerua": "native-rua"
+    }
+  }
+}
