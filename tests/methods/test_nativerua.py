@@ -15,6 +15,14 @@ from PIL import Image
 import pytest
 from scipy.spatial.transform import Rotation
 
+from x1_core.services import load_services_config, resolve_repo_root
+
+if not load_services_config().nativerua_source.exists():
+    pytest.skip(
+        "Optional third_party/native-rua checkout not present",
+        allow_module_level=True,
+    )
+
 from methods.nativerua.replay import (
     brief_state,
     feedback,
@@ -35,7 +43,6 @@ from x1_core.kinematics.transforms import (
 )
 from x1_core.profile import load_profile
 from x1_core.protocol.native import DispatchRejected
-from x1_core.services import resolve_repo_root
 
 
 REPO_ROOT = resolve_repo_root()

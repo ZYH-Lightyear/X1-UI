@@ -81,6 +81,10 @@ def test_sim_paths_depth_intrinsics_and_layout(tmp_path: Path) -> None:
     assert read_layout(tmp_path) == NEAR_RIGHT
 
 
+@pytest.mark.skipif(
+    not resolve_sim_paths().alignment_path.is_file(),
+    reason="Optional gitignored sim_mujoco archive not present",
+)
 def test_planning_parity_across_all_archived_dispatches() -> None:
     profile = resolve_sim_profile("x1_311_v3")
     chain = KinematicChain.from_profile(profile)

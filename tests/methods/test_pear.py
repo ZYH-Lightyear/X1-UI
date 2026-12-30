@@ -330,6 +330,80 @@ class PearTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pear_p3d.project(cam_dir, 0, 0, base=False)
 
+    def test_v3_profile_head_rgbd_capture_fallback_without_app_port(self) -> None:
+        from PIL import Image
+        from x1_core.kinematics.transforms import KinematicChain, head_camera_in_base
+        from x1_core.remote.ssh import HeadRGBDCapture
+        import zipfile
+
+        v3_prof = load_profile("x1_311_v3")
+        self.assertIsNone(v3_prof.controller.app_port)
+
+        fixture_path = (
+            Path(__file__).resolve().parents[1] / "fixtures" / "robot_311_sample.json"
+        )
+        sample_info = json.loads(fixture_path.read_text(encoding="utf-8"))[0]["info"]
+        sample_info["sensor_stale"] = False
+        sample_info["sample_timestamp_ns"] = 777000111
+
+        jpg_buf = io.BytesIO()
+        Image.new("RGB", (640, 352), (90, 120, 150)).save(jpg_buf, format="JPEG")
+        mm = np.full((352, 640), 800, dtype=np.uint16)
+        depth_intr = v3_prof.load_depth_calibration()["intrinsics"]
+        fake_cap = HeadRGBDCapture(
+            jpeg_bytes=jpg_buf.getvalue(),
+            depth_mm=mm,
+            pair_timestamp_ns=777000222,
+            pair_timestamp_mono_ns=777000000,
+            sync_delta_ns=50_000,
+            intrinsics=(
+                depth_intr["fx"],
+                depth_intr["fy"],
+                depth_intr["cx"],
+                depth_intr["cy"],
+            ),
+        )
+        fake_status = {
+            "server_boot_id": "boot-v3",
+            "status": {"controller_available": True, "actions": []},
+            "robot_info": sample_info,
+            "robot_monotonic_ns": 777000333,
+        }
+        hands_zip = io.BytesIO()
+        with zipfile.ZipFile(hands_zip, "w") as zf:
+            zf.writestr("left/rgb.jpg", jpg_buf.getvalue())
+            zf.writestr("right/rgb.jpg", jpg_buf.getvalue())
+
+        with (
+            tempfile.TemporaryDirectory() as td,
+            patch.object(pear_cli, "capture_head_rgbd", return_value=fake_cap),
+        ):
+            out_dir = Path(td) / "v3_cap"
+            orig_remote = pear_cli.remote
+
+            def fake_remote(op, payload=None, *, profile=None):
+                if op == "status":
+                    return fake_status
+                if op == "hands":
+                    return hands_zip.getvalue()
+                return orig_remote(op, payload, profile=profile)
+
+            with patch.object(pear_cli, "remote", side_effect=fake_remote):
+                obs = pear_cli.capture(out_dir, profile=v3_prof)
+            self.assertEqual(obs["server_boot_id"], "boot-v3")
+            self.assertTrue((out_dir / "head" / "rgb.jpg").is_file())
+            self.assertTrue((out_dir / "head" / "depth.npy").is_file())
+            proj = pear_p3d.project(out_dir / "head", 320, 176, base=True)
+            chain = KinematicChain.from_profile(v3_prof)
+            T_base_cam = head_camera_in_base(
+                sample_info["motor_angles_rad"],
+                chain,
+                v3_prof.load_camera_calibration()["extrinsics"]["head"],
+            )
+            opt_xyz = np.asarray(proj["camera_optical_xyz_m"], dtype=float)
+            expected_base = T_base_cam[:3, :3] @ opt_xyz + T_base_cam[:3, 3]
+            np.testing.assert_allclose(proj["base_link_xyz_m"], expected_base, atol=1e-12)
+
 
 if __name__ == "__main__":
     unittest.main()

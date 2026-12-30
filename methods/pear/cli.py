@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 import base64
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 import concurrent.futures
 import importlib.resources
 import io
@@ -26,11 +26,22 @@ import urllib.request
 import zipfile
 import zlib
 
+import numpy as np
+
 from methods.pear.remote_capture import healthy
 from x1_core.kinematics.requests import build_dual_xquat_move, build_xquat_move
-from x1_core.kinematics.transforms import quat_to_rpy_xyz, rpy_xyz_to_quat
+from x1_core.kinematics.transforms import (
+    KinematicChain,
+    head_camera_in_base,
+    quat_to_rpy_xyz,
+    rpy_xyz_to_quat,
+)
 from x1_core.profile import RobotProfile, load_profile
-from x1_core.remote.ssh import build_ssh_base_argv
+from x1_core.remote.ssh import (
+    HeadRGBDCapture,
+    build_ssh_base_argv,
+    capture_head_rgbd,
+)
 
 
 HERE = Path(__file__).resolve().parent
@@ -82,6 +93,92 @@ def _build_remote_python_bundle() -> str:
     return f"import base64,zlib;exec(zlib.decompress(base64.b64decode({payload!r})))"
 
 
+def _capture_head_via_camera_gst(
+    prof: RobotProfile,
+    *,
+    robot_state: Mapping[str, Any] | None = None,
+    capture_fn: Callable[[RobotProfile], HeadRGBDCapture] | None = None,
+) -> bytes:
+    """Capture synchronized head RGB-D directly via ``camera_gst`` when KSystem App (8989) is absent."""
+    state = (
+        dict(robot_state)
+        if robot_state is not None
+        else remote("status", profile=prof)
+    )
+    fn = capture_head_rgbd if capture_fn is None else capture_fn
+    cap = fn(prof)
+    depth_m = cap.depth_mm.astype(np.float32) * np.float32(0.001)
+    fx, fy, cx, cy = cap.intrinsics
+    intrinsics_depth = {
+        "fx": float(fx),
+        "fy": float(fy),
+        "cx": float(cx),
+        "cy": float(cy),
+    }
+
+    robot_info = state.get("robot_info", {})
+    joints = robot_info.get("motor_angles_rad")
+    sample_ts = int(robot_info.get("sample_timestamp_ns") or cap.pair_timestamp_ns)
+
+    geometry: dict[str, Any] = {"valid": False, **intrinsics_depth}
+    if (
+        isinstance(joints, list)
+        and prof.calibrations.kinematic_chain_path is not None
+        and prof.calibrations.camera_calibration_path is not None
+    ):
+        chain = KinematicChain.from_profile(prof)
+        cam_cal = prof.load_camera_calibration()
+        T_base_cam = head_camera_in_base(
+            joints, chain, cam_cal["extrinsics"]["head"]
+        )
+        geometry = {
+            "valid": True,
+            "camera_to_base_rotation": T_base_cam[:3, :3].reshape(-1).tolist(),
+            "camera_to_base_translation": T_base_cam[:3, 3].tolist(),
+            **intrinsics_depth,
+        }
+
+    meta = {
+        "camera": {
+            "valid": True,
+            "source_timestamp_ns": cap.pair_timestamp_ns,
+            "calibration": {"head_angles": {"sample_timestamp_ns": sample_ts}},
+        },
+        "depth": {
+            "valid": True,
+            "source_timestamp_ns": cap.pair_timestamp_ns,
+            "encoding": "float32_m",
+            "width": int(depth_m.shape[1]),
+            "height": int(depth_m.shape[0]),
+        },
+        "geometry": geometry,
+        "robot": {
+            "valid": True,
+            "stale": False,
+            "sensor_stale": bool(robot_info.get("sensor_stale", False)),
+            "source_timestamp_ns": sample_ts,
+        },
+        "pair_timestamp_ns": cap.pair_timestamp_ns,
+        "pair_timestamp_mono_ns": cap.pair_timestamp_mono_ns,
+        "sync_delta_ns": cap.sync_delta_ns,
+        "intrinsics_depth": intrinsics_depth,
+        "depth_unit": "m",
+        "depth_shape": list(depth_m.shape),
+        "projection_convention": "camera_gst synchronized head RGB-D + calibrated FK extrinsics",
+        "cross_camera_hardware_sync": False,
+    }
+
+    npy_buf = io.BytesIO()
+    np.save(npy_buf, depth_m, allow_pickle=False)
+
+    zip_buf = io.BytesIO()
+    with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("head/rgb.jpg", cap.jpeg_bytes)
+        zf.writestr("head/depth.npy", npy_buf.getvalue())
+        zf.writestr("head/meta.json", json.dumps(meta).encode("utf-8"))
+    return zip_buf.getvalue()
+
+
 def remote(
     op: str,
     payload: Mapping[str, Any] | None = None,
@@ -92,9 +189,8 @@ def remote(
     ctrl = prof.controller
     cams = prof.cameras
     if op == "head" and (ctrl.app_port is None or not ctrl.app_runtime_config_path):
-        raise ValueError(
-            f"Profile {prof.profile_id!r} lacks controller.app_port / app_runtime_config_path for head capture"
-        )
+        state_hint = (payload or {}).get("robot_state") if payload else None
+        return _capture_head_via_camera_gst(prof, robot_state=state_hint)
     code = _build_remote_python_bundle()
     command = "python3 -c " + shlex.quote(code)
     if op == "hands":
@@ -156,7 +252,15 @@ def capture(
     started = time.time()
     before = remote("status", profile=prof)
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        futures = {pool.submit(remote, op, profile=prof): op for op in ("head", "hands")}
+        futures = {
+            pool.submit(
+                remote,
+                op,
+                {"robot_state": before} if op == "head" else None,
+                profile=prof,
+            ): op
+            for op in ("head", "hands")
+        }
         for f in concurrent.futures.as_completed(futures):
             extract(f.result(), dest_path)
     after = remote("status", profile=prof)

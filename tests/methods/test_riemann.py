@@ -17,6 +17,14 @@ import numpy as np
 from PIL import Image
 import pytest
 
+from x1_core.services import load_services_config, resolve_repo_root
+
+if not load_services_config().riemann_source.exists():
+    pytest.skip(
+        "Optional third_party/riemann-rua checkout not present",
+        allow_module_level=True,
+    )
+
 from methods.riemann.console import make_console_server
 from methods.riemann.recorder import composite
 from methods.riemann.run_task import preview
@@ -30,7 +38,6 @@ from methods.riemann.x1_io import (
 )
 from x1_core.backend import X1RobotBackend, export_letterbox_observation
 from x1_core.profile import load_profile
-from x1_core.services import resolve_repo_root
 
 
 REPO_ROOT = resolve_repo_root()

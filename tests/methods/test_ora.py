@@ -23,8 +23,14 @@ import jsonschema
 import msgpack
 import numpy as np
 from PIL import Image
+import pytest
 from scipy.spatial.transform import Rotation
 import websockets
+
+from x1_core.services import load_services_config
+
+if not load_services_config().ora_source.exists():
+    pytest.skip("Optional third_party/ora checkout not present", allow_module_level=True)
 
 from methods.ora import _upstream as ora_upstream
 from methods.ora import bridge as b
